@@ -1,7 +1,7 @@
 {
   "format_version": 2,
-  "generated_from_build": "6AAABF2C-02EE1000-00000000",
-  "generated_at": "2026-11-03T21:55:47.0377372Z",
+  "generated_from_build": "6B255D25-02EF4000-00000000",
+  "generated_at": "2026-12-18T23:40:29.1411632Z",
   "signatures": {
     "Setter": [
       {
@@ -42,12 +42,12 @@
       },
       {
         "kind": "code",
-        "pattern": "48 83 B9 50 02 00 00 00 4C 8B F9 0F 84 ?? ?? ?? ??",
+        "pattern": "48 83 B9 60 02 00 00 00 4C 8B F9 0F 84 ?? ?? ?? ??",
         "offset": 17
       },
       {
         "kind": "code",
-        "pattern": "48 89 58 08 48 89 78 18 48 8B 81 E0 00 00 00 8B 98 8C 01 00 00",
+        "pattern": "48 89 58 08 48 89 78 18 48 8B 81 F0 00 00 00 8B 98 8C 01 00 00",
         "offset": 34
       }
     ],
@@ -74,7 +74,7 @@
     "Vm498IdentityTag": [
       {
         "kind": "data_ref",
-        "pattern": "48 8D 05 ?? ?? ?? ?? 48 8B D9 33 FF 89 7C 24 48 48 89 41 08 48 81 C1 A8 01 00 00",
+        "pattern": "48 8D 05 ?? ?? ?? ?? 48 8B D9 33 FF 89 7C 24 48 48 89 41 08 48 81 C1 B8 01 00 00",
         "disp_offset": 3,
         "instruction_length": 7
       }
@@ -90,7 +90,7 @@
     "Vm498ContainerTag": [
       {
         "kind": "data_ref",
-        "pattern": "48 8D 05 ?? ?? ?? ?? 48 8B D9 33 FF 89 7C 24 38 48 89 41 08 48 81 C1 70 02 00 00",
+        "pattern": "48 8D 05 ?? ?? ?? ?? 48 8B D9 33 FF 89 7C 24 38 48 89 41 08 48 81 C1 80 02 00 00",
         "disp_offset": 3,
         "instruction_length": 7
       }
@@ -110,7 +110,15 @@
       },
       {
         "kind": "data_ref",
-        "pattern": "48 8B 05 ?? ?? ?? ?? 83 B8 14 0B 00 00 02 75 43",
+        "pattern": "48 8B 05 ?? ?? ?? ?? 83 B8 18 0B 00 00 02 75 43",
+        "disp_offset": 3,
+        "instruction_length": 7
+      }
+    ],
+    "RulesIdentityTag": [
+      {
+        "kind": "data_ref",
+        "pattern": "48 8D 05 ?? ?? ?? ?? C7 44 24 38 00 00 00 00 48 89 41 08 48 8B D9 48 81 C1 C0 01 00 00",
         "disp_offset": 3,
         "instruction_length": 7
       }
