@@ -24,16 +24,29 @@ namespace Ams2ChEd.Business.AMS2.PakPatching
 
         public bool HasAnyBackup(string ams2InstallFolder) => Load(ams2InstallFolder).Entries.Count > 0;
 
-        /// <summary>Backs up the file at <paramref name="absolutePakPath"/> if not already backed up for this install. Returns true if a new backup was made, false if one already existed (no-op).</summary>
+        /// <summary>
+        /// Backs up the file at <paramref name="absolutePakPath"/> before it's patched. An existing
+        /// backup is kept while the file is still that original, or that original with only our
+        /// patch on top (<see cref="BffPakComparer"/>). Otherwise the game replaced the file since
+        /// the backup was made (an AMS2 update rewrites the paks), so the file on disk is the new
+        /// original and the backup is taken again. Returns true if a backup was made.
+        /// </summary>
         public bool EnsureBackedUp(string ams2InstallFolder, string absolutePakPath)
         {
             string relativePath = Path.GetRelativePath(ams2InstallFolder, absolutePakPath);
             var manifest = Load(ams2InstallFolder);
-
-            if (manifest.Entries.Any(e => string.Equals(e.RelativePakPath, relativePath, StringComparison.OrdinalIgnoreCase)))
-                return false;
-
             string backupsFolder = GetBackupFilesFolder(ams2InstallFolder);
+
+            var existing = FindEntry(manifest, relativePath);
+            if (existing != null)
+            {
+                string existingBackupPath = Path.Combine(backupsFolder, existing.BackupFileName);
+                if (File.Exists(existingBackupPath) && IsBackupStillCurrent(existing, existingBackupPath, absolutePakPath))
+                    return false;
+
+                manifest.Entries.Remove(existing);
+            }
+
             Directory.CreateDirectory(backupsFolder);
 
             string backupFileName = SanitizeFileName(relativePath) + ".bak";
@@ -54,6 +67,14 @@ namespace Ams2ChEd.Business.AMS2.PakPatching
             return true;
         }
 
+        /// <summary>True while <paramref name="currentPakPath"/> is the backed-up original, or that original with only our patch on top.</summary>
+        private static bool IsBackupStillCurrent(VehiclePakBackupEntry entry, string backupPath, string currentPakPath) =>
+            string.Equals(ComputeSha256(currentPakPath), entry.OriginalSha256, StringComparison.OrdinalIgnoreCase)
+            || BffPakComparer.DiffersOnlyInRcfEntries(backupPath, currentPakPath);
+
+        private static VehiclePakBackupEntry? FindEntry(VehiclePakBackupManifest manifest, string relativePath) =>
+            manifest.Entries.FirstOrDefault(e => string.Equals(e.RelativePakPath, relativePath, StringComparison.OrdinalIgnoreCase));
+
         /// <summary>Returns the backup file path for an already-backed-up pak (relative to <paramref name="ams2InstallFolder"/>), or null if it was never backed up. Used to roll back a partially-committed patch attempt.</summary>
         public string? TryGetBackupPath(string ams2InstallFolder, string absolutePakPath)
         {
@@ -64,7 +85,14 @@ namespace Ams2ChEd.Business.AMS2.PakPatching
             return entry is null ? null : Path.Combine(GetBackupFilesFolder(ams2InstallFolder), entry.BackupFileName);
         }
 
-        /// <summary>Restores every backed-up pak for this install back over the current file, then clears the manifest. Best-effort per file (a missing backup file is skipped, not fatal) - the caller decides whether a partial restore still counts as success.</summary>
+        /// <summary>
+        /// Restores every backed-up pak for this install back over the current file, then clears the
+        /// manifest. Best-effort per file (a missing backup file is skipped, not fatal) - the caller
+        /// decides whether a partial restore still counts as success. A pak the game has replaced
+        /// since its backup (an AMS2 update), or removed, is left as it is and its backup dropped:
+        /// it no longer carries our patch, and copying the backup over it would put back the
+        /// previous game version's file.
+        /// </summary>
         public (int restored, int missing) RestoreAll(string ams2InstallFolder)
         {
             var manifest = Load(ams2InstallFolder);
@@ -80,6 +108,12 @@ namespace Ams2ChEd.Business.AMS2.PakPatching
                 if (!File.Exists(backupPath))
                 {
                     missing++;
+                    continue;
+                }
+
+                if (!File.Exists(targetPath) || !IsBackupStillCurrent(entry, backupPath, targetPath))
+                {
+                    File.Delete(backupPath);
                     continue;
                 }
 
