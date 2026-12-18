@@ -54,19 +54,13 @@ public enum DateType
     Custom = 2,
 }
 
-/// <summary>Confirmed range from series_config_profiles.psv - only these four values are valid.</summary>
+/// <summary>Minimum tyres to change at the mandatory stop: AMS2 offers 0-4 since build 6B255D25 (only 0, 2 and 4 before).</summary>
 public enum PitTyreCount
 {
     Zero = 0,
+    One = 1,
     Two = 2,
-    Four = 4,
-}
-
-/// <summary>Confirmed range from series_config_profiles.psv - only these four values are valid.</summary>
-public enum PitFuelCount
-{
-    Zero = 0,
-    Two = 2,
+    Three = 3,
     Four = 4,
 }
 

@@ -144,7 +144,7 @@ namespace AMS2ChEd.Tests.Ams2Interop
             Assert.IsTrue(report.MasterActiveFlagsSet);
             Assert.AreEqual(8, report.SessionWrappersWithVm550Tag);
             CollectionAssert.Contains(report.PackedDateOffsets!.ToList(), Ams2Constants.Vm498DatePackedOffset);
-            StringAssert.Contains(report.Describe(), "Vm498DatePackedOffset 0x188: OK");
+            StringAssert.Contains(report.Describe(), $"Vm498DatePackedOffset 0x{Ams2Constants.Vm498DatePackedOffset:X}: OK");
         }
 
         [TestMethod]

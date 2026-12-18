@@ -258,7 +258,7 @@ public sealed class CustomRaceWriter
         TrySet(vm550, Ams2Constants.Vm550Slot.TimeProgression, (int?)cfg.TimeProgression, nameof(cfg.TimeProgression), unverified);
         TrySet(vm550, Ams2Constants.Vm550Slot.DateType, (int?)cfg.DateType, nameof(cfg.DateType), unverified);
         TrySet(vm550, Ams2Constants.Vm550Slot.MinTyres, (int?)cfg.PitMinTyres, nameof(cfg.PitMinTyres), unverified);
-        TrySet(vm550, Ams2Constants.Vm550Slot.MinFuel, (int?)cfg.PitMinFuel, nameof(cfg.PitMinFuel), unverified);
+        TrySet(vm550, Ams2Constants.Vm550Slot.MandatoryPitChangeCompound, (int?)cfg.MandatoryPitChangeCompound, nameof(cfg.MandatoryPitChangeCompound), unverified);
 
         if (cfg.StartHour is int hour)
         {

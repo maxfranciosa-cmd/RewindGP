@@ -64,8 +64,8 @@ public sealed class Ams2LayoutCheck
         new Expectation(nameof(Ams2Constants.Vm550Slot.Year), Ams2Constants.Vm550Slot.Year, "1900-2100", v => Between(v, 1900, 2100)),
         new Expectation(nameof(Ams2Constants.Vm550Slot.DurationTypeFlag), Ams2Constants.Vm550Slot.DurationTypeFlag, "{0, 1}", v => v is 0 or 1),
         new Expectation(nameof(Ams2Constants.Vm550Slot.RollingStart), Ams2Constants.Vm550Slot.RollingStart, "{0, 1}", v => v is 0 or 1),
-        new Expectation(nameof(Ams2Constants.Vm550Slot.MinTyres), Ams2Constants.Vm550Slot.MinTyres, "{-1, 0, 2, 4}", v => v is -1 or 0 or 2 or 4),
-        new Expectation(nameof(Ams2Constants.Vm550Slot.MinFuel), Ams2Constants.Vm550Slot.MinFuel, "{-1, 0, 2, 4}", v => v is -1 or 0 or 2 or 4),
+        new Expectation(nameof(Ams2Constants.Vm550Slot.MinTyres), Ams2Constants.Vm550Slot.MinTyres, "-1-4", v => Between(v, -1, 4)),
+        new Expectation(nameof(Ams2Constants.Vm550Slot.MandatoryPitChangeCompound), Ams2Constants.Vm550Slot.MandatoryPitChangeCompound, "{0, 1}", v => v is 0 or 1),
         new Expectation(nameof(Ams2Constants.Vm550Slot.ScheduledFcy), Ams2Constants.Vm550Slot.ScheduledFcy, "0-5", v => Between(v, 0, 5)),
     };
 

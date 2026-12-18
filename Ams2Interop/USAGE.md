@@ -233,14 +233,14 @@ Same nullable = don't-force convention.
 
 | Property | Type | Valid range | Notes |
 |---|---|---|---|
-| `PrivateQualiSession` | `OnOff?` | `Off`, `On` | |
+| `PrivateQualiSession` | `OnOff?` | `Off`, `On` | AMS2 now offers No / Same Class / Solo here (since build 6B255D25), and which stored value is which isn't confirmed; the app never sets it |
 | `MandatoryPitStop` | `OnOff?` | `Off`, `On` | |
 | `RollingStart` | `StartType?` | `Grid`, `Rolling` | |
 | `RefuellingAllowed` | `OnOff?` | `Off`, `On` | |
 | `TimeProgression` | `TimeProgression?` | `RealTime`, `X2`, `X5`, `X10` | |
 | `DateType` | `DateType?` | `Default`, `Current`, `Custom` | |
-| `PitMinTyres` | `PitTyreCount?` | `Zero`, `Two`, `Four` | confirmed exact range from series data — no other values are valid |
-| `PitMinFuel` | `PitFuelCount?` | `Zero`, `Two`, `Four` | same |
+| `PitMinTyres` | `PitTyreCount?` | `Zero` – `Four` | 0-4 since AMS2 build 6B255D25 (only 0, 2 and 4 before) |
+| `MandatoryPitChangeCompound` | `OnOff?` | `Off`, `On` | the compulsory stop must switch compound; AMS2 waives it on wet or intermediate tyres. New in AMS2 build 6B255D25 |
 | `StartHour` | `int?` | **0–23** | out-of-range rejected the same way as `Skill` |
 | `RaceDate` | `DateTime?` | — | writes day/month/year, but **only takes effect when `DateType` is `Custom`** (matching AMS2's own field grouping); if `DateType` isn't `Custom`, it's ignored and reported via `UnverifiedFields` instead of silently written |
 | `DurationType` | `DurationType?` | `LapBased`, `TimeBased` | must be set together with `DurationValue` — either alone is a no-op |

@@ -138,7 +138,7 @@ public sealed class CustomRaceSurvey
             V550("Toggle ROLLING START", nameof(Ams2Constants.Vm550Slot.RollingStart), Ams2Constants.Vm550Slot.RollingStart),
             V550("Toggle the MANDATORY PIT STOP", nameof(Ams2Constants.Vm550Slot.MandatoryPit), Ams2Constants.Vm550Slot.MandatoryPit),
             V550("Change the MINIMUM TYRE change (pit rules)", nameof(Ams2Constants.Vm550Slot.MinTyres), Ams2Constants.Vm550Slot.MinTyres),
-            V550("Change the MINIMUM FUEL (pit rules)", nameof(Ams2Constants.Vm550Slot.MinFuel), Ams2Constants.Vm550Slot.MinFuel),
+            V550("Toggle MANDATORY PIT STOP CHANGE COMPOUND (pit rules)", nameof(Ams2Constants.Vm550Slot.MandatoryPitChangeCompound), Ams2Constants.Vm550Slot.MandatoryPitChangeCompound),
             V550("Change SCHEDULED FULL COURSE YELLOW (session settings, not the FCY on/off switch)", nameof(Ams2Constants.Vm550Slot.ScheduledFcy), Ams2Constants.Vm550Slot.ScheduledFcy),
             V550("Toggle REFUELLING", nameof(Ams2Constants.Vm550Slot.Refuelling), Ams2Constants.Vm550Slot.Refuelling),
             V550("Change the TIME PROGRESSION", nameof(Ams2Constants.Vm550Slot.TimeProgression), Ams2Constants.Vm550Slot.TimeProgression),

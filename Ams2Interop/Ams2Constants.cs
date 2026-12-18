@@ -75,14 +75,14 @@ public static class Ams2Constants
     public static long RulesIdentityTag => Ams2Offsets.Active.Absolute(Ams2OffsetNames.RulesIdentityTag);       // Rules & Regulations object identity
 
     // ---- Fixed offsets ----
-    public const int Vm498Offset = 0x250; // VM498 = *(master + 0x250)
+    public const int Vm498Offset = 0x260; // VM498 = *(master + 0x260) (0x250 before build 6B255D25)
 
     /// <summary>
     /// Two flag bytes on master, both 1 on the master the Custom Race screen is bound to and 0 on
     /// the other, correctly-tagged masters AMS2 keeps (eleven of them, live-checked 2026-10-26).
     /// Their "populated slots" score doesn't tell them apart: the live one can score lower.
     /// </summary>
-    public const int MasterActiveFlagsOffset = 0x240;
+    public const int MasterActiveFlagsOffset = 0x250; // 0x240 before build 6B255D25 (find-slots: OK on 6B255D25)
 
     // ---- RVAs into AMS2AVX.exe ----
 
@@ -154,7 +154,7 @@ public static class Ams2Constants
     /// live-confirmed to work. AMS2's own Custom Race menu display can still lag until the
     /// submenu is re-visited - cosmetic only.
     /// </summary>
-    public const int Vm498DatePackedOffset = 0x188;
+    public const int Vm498DatePackedOffset = 0x198; // 0x188 before build 6B255D25
 
     /// <summary>
     /// A module-global pointer (`block = *(moduleBase + this)`) to AMS2's big settings block,
@@ -258,22 +258,22 @@ public static class Ams2Constants
         /// </summary>
         public const int RivalCountPerClass = 18;
         public const int Skill = 21;              // 70-120
-        public const int Aggression = 22;         // 40/60/80/100 - not exposed in OpponentsConfig
-        public const int WetWeatherSkill = 26;    // 0-200
-        public const int MistakeFrequency = 28;   // 0=off .. 6=x5
-        public const int OpponentsTypeKind = 31;  // 0=identical, 1=same class, 2=multiclass
-        // Slots 37-40 are also written by CommitRva. 37/39 looked like the number of cars
-        // available in the selected class (26 in the one live read); 38/40 are undecoded.
+        public const int Aggression = 23;         // 40/60/80/100 - not exposed in OpponentsConfig
+        public const int WetWeatherSkill = 28;    // 0-200
+        public const int MistakeFrequency = 30;   // 0=off .. 6=x5
+        public const int OpponentsTypeKind = 33;  // 0=identical, 1=same class, 2=multiclass
+        // Slots 39-42 (37-40 before build 6B255D25) are also written by CommitRva. 39/41 looked like the number of cars
+        // available in the selected class (26 in the one live read); 40/42 are undecoded.
 
         /// <summary>
         /// Written by CommitRva; UNCONFIRMED meaning - looked like the number of cars available in
         /// the selected class (26 in the one live read). Only read, as a sanity check after commit
         /// (see CustomRaceWriter.CheckCommitResult).
         /// </summary>
-        public const int CommitClassCountA = 37;
+        public const int CommitClassCountA = 39; // 37 before build 6B255D25 - inferred (+2 like the slots above 21), advisory only
 
         /// <summary>See CommitClassCountA - same reading, same caveat.</summary>
-        public const int CommitClassCountB = 39;
+        public const int CommitClassCountB = 41; // 39 before build 6B255D25 - inferred, advisory only
     }
 
     /// <summary>VM550 slots (session / rules).</summary>
@@ -302,13 +302,13 @@ public static class Ams2Constants
         /// writes it (0 = custom, 2 = historic) before this count - see WeatherType's
         /// UNCONFIRMED / CONFLICTING note.
         /// </summary>
-        public const int WeatherSlotCount = 0x20;
+        public const int WeatherSlotCount = 0x21; // 0x20 before build 6B255D25
 
         /// <summary>1st of 4 weather slot values, in order - see WeatherSlotCount's doc comment. AMS2 itself repeats the last given slot when count &lt; 4 (its own stated behavior, not enforced by this library).</summary>
-        public const int WeatherSlot1 = 0x21;
-        public const int WeatherSlot2 = 0x24;
-        public const int WeatherSlot3 = 0x27;
-        public const int WeatherSlot4 = 0x2a;
+        public const int WeatherSlot1 = 0x22;
+        public const int WeatherSlot2 = 0x25;
+        public const int WeatherSlot3 = 0x28;
+        public const int WeatherSlot4 = 0x2b;
         // Slot 0x1c (28) is always sent as the constant 12, part of the same
         // "WEATHER(28/32/33/36/39/42)" group, but it never varies with user input, so its
         // purpose/meaning wasn't decoded and it's not exposed here.
@@ -320,11 +320,29 @@ public static class Ams2Constants
         public const int DurationTypeFlag = 7;    // 0 = time mode, 1 = laps mode - a binary switch, NOT a format enum
         public const int DurationMinutes = 8;     // used only when DurationTypeFlag == 0
         public const int LapCount = 11;           // 0xb - used only when DurationTypeFlag == 1
-        public const int PrivateQuali = 13;
+        /// <summary>
+        /// UNCONFIRMED. Since build 6B255D25 the setting has three options (No / Same Class / Solo)
+        /// instead of on/off, and which stored value is which isn't known. Was 13, never
+        /// live-checked; on build 6B255D25 changing private qualifying
+        /// never changed 13, and 19 was the one slot that changed in both find-slots runs (other
+        /// slots changed alongside it each time). Not written by the app (PrivateQualiSession is
+        /// always null) and not in Ams2LayoutCheck, so a wrong value here has no effect on races.
+        /// </summary>
+        public const int PrivateQuali = 19;
         public const int RollingStart = 18;       // 0 = grid, 1 = rolling
         public const int MandatoryPit = 20;
-        public const int MinTyres = 21;           // valid: {-1,0,2,4}
-        public const int MinFuel = 22;            // valid: {-1,0,2,4}
+        public const int MinTyres = 21;           // 0-4 tyres since build 6B255D25 (stored as the count; was {-1,0,2,4})
+        // There was a MinFuel slot at 22 ({-1,0,2,4}). AMS2 dropped the minimum fuel pit rule
+        // from the Custom Race screen in build 6B255D25 and put the change-compound rule at 22,
+        // with the slots from 23 on moving by one, so the interop no longer writes or checks it.
+
+        /// <summary>
+        /// "Mandatory Pit Stop Change Compound", Yes/No (0/1), new in build 6B255D25: the
+        /// compulsory stop must switch tyre compound; running wet or intermediate tyres removes
+        /// the requirement. Slot confirmed with find-slots on build 6B255D25. What sits at 23,
+        /// between it and the scheduled FCY, is unknown (perhaps the minimum fuel slot, hidden).
+        /// </summary>
+        public const int MandatoryPitChangeCompound = 22;
         /// <summary>
         /// "Scheduled Full Course Yellow", from the race's session settings - NOT the "Full Course
         /// Yellow enabled" switch, which lives on a different settings page (with the pit speed
@@ -334,9 +352,9 @@ public static class Ams2Constants
         /// likely 1-4 in that order). Not written by the interop - only range-checked by
         /// Ams2LayoutCheck, whose 0-5 accepts all five options whichever way they're numbered.
         /// </summary>
-        public const int ScheduledFcy = 23;
-        public const int Refuelling = 24;
-        public const int TimeProgression = 27;    // 0x1b - 1=real,2=x2,3=x5,4=x10
+        public const int ScheduledFcy = 24; // 23 before build 6B255D25
+        public const int Refuelling = 25;
+        public const int TimeProgression = 28;    // 0x1c (27 before build 6B255D25) - 1=real,2=x2,3=x5,4=x10
         /// <summary>
         /// Weather mode: 0 = custom (the WeatherSlot values apply), 2 = historic - written by
         /// ApplyWeather ahead of WeatherSlotCount.
@@ -345,12 +363,12 @@ public static class Ams2Constants
         /// input. Both can't be right; needs in-game verification. Not part of Ams2LayoutCheck
         /// for that reason.
         /// </summary>
-        public const int WeatherType = 28;          // 0=custom,2=historic
-        public const int DateType = 48;
-        public const int Hour = 51;               // 0x33
-        public const int Day = 53;
-        public const int Month = 54;
-        public const int Year = 55;
+        public const int WeatherType = 29;          // 0=custom,2=historic (28 before build 6B255D25)
+        public const int DateType = 49;
+        public const int Hour = 52;               // 0x34
+        public const int Day = 54;
+        public const int Month = 55;
+        public const int Year = 56;
     }
 
     /// <summary>
@@ -380,7 +398,12 @@ public static class Ams2Constants
     public static class MasterSlot
     {
         public const int Track = 4;    // master + 0x20
-        public const int Car = 28;     // master + 0xE0
-        public const int Livery = 35;  // master + 0x118
+        public const int Car = 30;     // master + 0xF0 (28 before build 6B255D25; find-slots-confirmed on 6B255D25)
+        /// <summary>
+        /// master + 0x128 since build 6B255D25 (35 / +0x118 before). Moved +2 like Car; slot 35
+        /// still changes with the livery but now holds its position in the list (livery 68 read
+        /// back as 17), so find-slots reports 35 as "unchanged" with 37 changing alongside it.
+        /// </summary>
+        public const int Livery = 37;
     }
 }

@@ -94,11 +94,25 @@ namespace AMS2ChEd.Tests
         {
             var result = Ams2SessionRulesBuilder.BuildSessionRules(MakeRace(), Ams2RaceLength.Default, 71, Year);
 
-            Assert.AreEqual(OnOff.Off, result.MandatoryPitStop);
             Assert.IsNull(result.PrivateQualiSession);
-            Assert.AreEqual(PitTyreCount.Zero, result.PitMinTyres);
-            Assert.AreEqual(PitFuelCount.Zero, result.PitMinFuel);
             Assert.AreEqual(14, result.StartHour);
+        }
+
+        [TestMethod]
+        [DataRow(1975, false)]
+        [DataRow(1996, false)]
+        [DataRow(2006, false)]
+        [DataRow(2007, true)]
+        [DataRow(2009, true)]
+        [DataRow(2010, true)]
+        [DataRow(2025, true)]
+        public void BuildSessionRules_CompulsoryStopFollowsTheTwoCompoundRule(int seasonYear, bool rule)
+        {
+            var result = Ams2SessionRulesBuilder.BuildSessionRules(MakeRace(), Ams2RaceLength.Default, 71, seasonYear);
+
+            Assert.AreEqual(rule ? OnOff.On : OnOff.Off, result.MandatoryPitStop);
+            Assert.AreEqual(rule ? OnOff.On : OnOff.Off, result.MandatoryPitChangeCompound);
+            Assert.AreEqual(rule ? PitTyreCount.Four : PitTyreCount.Zero, result.PitMinTyres);
         }
 
         [TestMethod]

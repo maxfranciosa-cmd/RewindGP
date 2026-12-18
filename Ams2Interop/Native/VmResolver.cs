@@ -28,11 +28,13 @@ namespace Ams2Interop.Native;
 /// if (hit - 0x100000008 &gt;= 0x700000000) continue;      // hit plausibility (note the +8 bias)
 /// candidate = hit - 8;
 /// if (!plausibleAms2Pointer(*candidate)) continue;         // candidate's own first qword
-/// // 4-pointer signature uses hit-relative offsets, NOT candidate-relative:
-/// if (!plausiblePointer(*(hit+0x18))) continue;
-/// if (!plausiblePointer(*(hit+0xd8))) continue;
-/// if (!plausiblePointer(*(hit+0x110))) continue;
-/// if (!plausiblePointer(*(hit+0x248))) continue;
+/// // 4-pointer signature (MasterSignatureOffsets, candidate-relative, from the constants):
+/// // the track, car and livery slots' nodes and the VM498 pointer - on build 6B255D25
+/// // candidate+0x20, +0xF0, +0x118, +0x260
+/// if (!plausiblePointer(*(candidate+Track*8))) continue;
+/// if (!plausiblePointer(*(candidate+Car*8))) continue;
+/// if (!plausiblePointer(*(candidate+Livery*8))) continue;
+/// if (!plausiblePointer(*(candidate+Vm498Offset))) continue;
 /// score = CountPopulatedIntProps(candidate);               // candidate-relative, slots 0x18..0x1d8
 /// prefer the candidate with the active flags (MasterActiveFlagsOffset), then the highest score;
 /// return candidate;                                         // = hit - 8
@@ -121,7 +123,7 @@ public sealed class VmResolver
         _log = log;
     }
 
-    /// <summary>Master pointer; VM498 = *(master + 0x250).</summary>
+    /// <summary>Master pointer; VM498 = *(master + Ams2Constants.Vm498Offset).</summary>
     public long? ResolveMaster(bool allowFullScan = true)
     {
         _masterResolveCount++;
@@ -382,6 +384,20 @@ public sealed class VmResolver
         return null;
     }
 
+    /// <summary>
+    /// Candidate-relative offsets that must all hold a plausible pointer on a master: the track,
+    /// car and livery property nodes (slot n sits at +n*8) and the VM498 pointer. Derived from the
+    /// constants so they follow a patch that moves them; they were hard-coded until build
+    /// 6B255D25 moved the car slot and VM498, which left the scan with no candidates.
+    /// </summary>
+    private static readonly int[] MasterSignatureOffsets =
+    {
+        Ams2Constants.MasterSlot.Track * 8,
+        Ams2Constants.MasterSlot.Car * 8,
+        Ams2Constants.MasterSlot.Livery * 8,
+        Ams2Constants.Vm498Offset,
+    };
+
     /// <summary>Master scan - see this class's doc comment for the full byte-level algorithm this implements, including the mixed hit/candidate bases.</summary>
     private IEnumerable<long> ScanForMaster()
     {
@@ -398,11 +414,8 @@ public sealed class VmResolver
             if (!_mem.TryReadInt64(candidate, out var selfPtr)) continue;
             if (_moduleBase != 0 && (selfPtr < _moduleBase || selfPtr >= _moduleBase + _moduleSize)) continue;
 
-            // 4-pointer signature - HIT-relative offsets, not candidate-relative.
-            if (!_mem.TryReadInt64(hit + 0x18, out var p1) || !IsPlausiblePointer(p1) ||
-                !_mem.TryReadInt64(hit + 0xd8, out var p2) || !IsPlausiblePointer(p2) ||
-                !_mem.TryReadInt64(hit + 0x110, out var p3) || !IsPlausiblePointer(p3) ||
-                !_mem.TryReadInt64(hit + 0x248, out var p4) || !IsPlausiblePointer(p4))
+            // 4-pointer signature: the track, car and livery property nodes and the VM498 pointer.
+            if (MasterSignatureOffsets.Any(off => !_mem.TryReadInt64(candidate + off, out var p) || !IsPlausiblePointer(p)))
                 continue;
 
             var score = CountPopulatedIntProps(candidate);

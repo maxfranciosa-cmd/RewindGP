@@ -32,7 +32,9 @@ public sealed class SessionRulesConfig
     public TimeProgression? TimeProgression { get; init; }
     public DateType? DateType { get; init; }
     public PitTyreCount? PitMinTyres { get; init; }
-    public PitFuelCount? PitMinFuel { get; init; }
+
+    /// <summary>The compulsory stop must switch tyre compound (waived on wet or intermediate tyres). AMS2 build 6B255D25 and later.</summary>
+    public OnOff? MandatoryPitChangeCompound { get; init; }
 
     /// <summary>0-23.</summary>
     public int? StartHour { get; init; }

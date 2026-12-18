@@ -33,6 +33,10 @@ namespace AMS2ChEd.Tests
             Assert.IsNull(RaceRulesEras.For(1993).PitSpeedLimitKph);
             Assert.AreEqual(80, RaceRulesEras.For(1994).PitSpeedLimitKph);
 
+            Assert.IsFalse(RaceRulesEras.For(2006).TwoCompoundRule);
+            Assert.IsTrue(RaceRulesEras.For(2007).TwoCompoundRule);
+            Assert.IsTrue(RaceRulesEras.For(2025).TwoCompoundRule);
+
             Assert.IsTrue(RaceRulesEras.All.All(e => e.StandingStart));
         }
 

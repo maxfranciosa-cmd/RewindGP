@@ -13,7 +13,7 @@ namespace Ams2ChEd.Business.AMS2.Helpers
     /// </summary>
     public static class Ams2SessionRulesBuilder
     {
-        /// <param name="seasonYear">The season's historical year: its era decides the start type and refuelling (see RaceRulesEras).</param>
+        /// <param name="seasonYear">The season's historical year: its era decides the start type, refuelling, pit limit, full course yellow and compulsory stop (see RaceRulesEras).</param>
         public static SessionRulesConfig BuildSessionRules(Race race, Ams2RaceLength raceLength, int defaultNumberOfLaps, int seasonYear)
         {
             var rules = RaceRulesEras.For(seasonYear);
@@ -53,11 +53,13 @@ namespace Ams2ChEd.Business.AMS2.Helpers
                 DurationType = durationType,
                 DurationValue = durationValue,
                 TimeProgression = timeProgression,
-                MandatoryPitStop = OnOff.Off,
+                // the two-compound rule, as AMS2's compulsory stop: all four tyres, a different
+                // compound (AMS2 waives it for a race on wet or intermediate tyres, as F1 did)
+                MandatoryPitStop = rules.TwoCompoundRule ? OnOff.On : OnOff.Off,
+                MandatoryPitChangeCompound = rules.TwoCompoundRule ? OnOff.On : OnOff.Off,
                 RollingStart = rules.StandingStart ? StartType.Grid : StartType.Rolling,
                 PrivateQualiSession = null,
-                PitMinTyres = PitTyreCount.Zero,
-                PitMinFuel = PitFuelCount.Zero,
+                PitMinTyres = rules.TwoCompoundRule ? PitTyreCount.Four : PitTyreCount.Zero,
                 StartHour = GetStartHour(race),
                 Weather = new SessionWeatherConfig { HistoricalWeather = true },
                 RefuellingAllowed = rules.RefuellingAllowed ? OnOff.On : OnOff.Off,
