@@ -1,0 +1,17 @@
+{
+  "car_models": [
+    "mclaren_mp423"
+  ],
+  "livery_xml": "livery.xml",
+  "outfit_set": "open_wheel_90s",
+  "templates": [
+    {
+      "id": "body_1",
+      "body": "templates/body_1.png",
+      "numbers_placements": [
+        { "number_plate_width": 122, "starting_point": { "IsEmpty": false, "X": 2112, "Y": 890 }, "rotation": "Deg180", "sheet_size": [ 610, 55 ] },
+        { "number_plate_width": 118, "starting_point": { "IsEmpty": false, "X": 503, "Y": 425 }, "rotation": "Deg180", "sheet_size": [ 590, 55 ] }
+      ]
+    }
+  ]
+}
