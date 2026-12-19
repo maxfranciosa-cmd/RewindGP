@@ -1,4 +1,4 @@
-﻿using Ams2ChEd.Business.AMS2.Helpers;
+using Ams2ChEd.Business.AMS2.Helpers;
 using Ams2ChEd.Business.AMS2.PakPatching;
 using Ams2ChEd.Business.AMS2.PakPatching.Contracts;
 using AMS2ChEd.Business.AMS2.Models;
@@ -249,7 +249,32 @@ namespace Ams2ChEd.Business.AMS2.Services
             Console.WriteLine($"Copying static assets from: {staticAssetsPath}");
             Console.WriteLine($"                       to: {ams2RootDirectory}");
 
-            CopyDirectory(staticAssetsPath, ams2RootDirectory);
+            // Some packs and skin-pack imports misspell the top folder as "veichles": AMS2 only
+            // reads "Vehicles", so whatever is under the misspelling goes there.
+            Directory.CreateDirectory(ams2RootDirectory);
+            foreach (string file in Directory.GetFiles(staticAssetsPath))
+                CopyFileOverwrite(file, Path.Combine(ams2RootDirectory, Path.GetFileName(file)));
+            foreach (string dir in Directory.GetDirectories(staticAssetsPath))
+            {
+                string name = Path.GetFileName(dir);
+                if (string.Equals(name, "veichles", StringComparison.OrdinalIgnoreCase))
+                    name = "Vehicles";
+                CopyDirectory(dir, Path.Combine(ams2RootDirectory, name));
+
+                // A pack made before AMS2 renamed a car keeps that car's files (suits, rims) in the
+                // folder of its old name, now another car's; the livery XML finds them relative to
+                // the folder of the car it is for, so they also go under the new name.
+                string overridesPath = Path.Combine(dir, "Textures", "CustomLiveries", "Overrides");
+                if (string.Equals(name, "Vehicles", StringComparison.OrdinalIgnoreCase) && Directory.Exists(overridesPath))
+                {
+                    foreach (string modelDir in Directory.GetDirectories(overridesPath))
+                    {
+                        string newName = Ams2CarModelRenames.NewName(Path.GetFileName(modelDir));
+                        if (newName != null)
+                            CopyDirectory(modelDir, Path.Combine(ams2RootDirectory, "Vehicles", "Textures", "CustomLiveries", "Overrides", newName));
+                    }
+                }
+            }
 
             Console.WriteLine("Static assets copied successfully");
         }

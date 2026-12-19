@@ -19,6 +19,10 @@ namespace Ams2ChEd.Business.AMS2.Helpers
             ["formula_classic_g3m4"] = "formula_classic_g4m4",
         };
 
+        /// <summary>The model's name since the rename, null when it was not renamed.</summary>
+        public static string NewName(string oldName) =>
+            oldName != null && NewNameByOldName.TryGetValue(oldName, out var renamed) ? renamed : null;
+
         /// <summary>
         /// Whether artwork painted for <paramref name="artworkCar"/> fits <paramref name="raceCar"/>:
         /// the same model, or the model the artwork's car was renamed to. An old name is still a
