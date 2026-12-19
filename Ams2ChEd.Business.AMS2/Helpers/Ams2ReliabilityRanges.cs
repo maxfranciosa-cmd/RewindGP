@@ -27,6 +27,7 @@ namespace Ams2ChEd.Business.AMS2.Helpers
             ["F-Classic_Gen2"] = Low,
             ["F-Classic_Gen3"] = Low,
             ["F-Classic_Gen4"] = Low,
+            ["F-Classic_Gen5"] = Low,
             ["F-Hitech_Gen1"] = Low,
             ["F-Hitech_Gen2"] = Low,
 

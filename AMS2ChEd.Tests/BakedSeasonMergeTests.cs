@@ -54,6 +54,44 @@ namespace AMS2ChEd.Tests.Ams2
         }
 
         [TestMethod]
+        [DataRow("formula_classic_g3m1", "formula_classic_g4m1")]
+        [DataRow("formula_classic_g3m4", "formula_classic_g4m4")]
+        [DataRow("formula_classic_g4m2", "formula_classic_g5m2")]
+        public void MergeSeason_PackTeamPaintedForTheCarsOldName_GivesItsArtwork(string packCar, string bakedCar)
+        {
+            var baked = Season(BakedTeam("ferrari", bakedCar));
+            var warnings = new List<string>();
+
+            var team = Team(BakedSeasonMerge.MergeSeason(baked, Season(PackTeam("ferrari", packCar)), warnings), "ferrari");
+
+            Assert.AreEqual("car_liveries\\Willis.png", team.BaseLiveryDriver1);
+            Assert.AreEqual(0, warnings.Count);
+        }
+
+        [TestMethod]
+        public void MergeSeason_PackTeamPaintedForAnOldNameNowAnotherCar_IsIgnored()
+        {
+            // formula_classic_g3m1 became formula_classic_g4m1, not g5m1
+            var baked = Season(BakedTeam("ferrari", "formula_classic_g5m1"));
+            var warnings = new List<string>();
+
+            var team = Team(BakedSeasonMerge.MergeSeason(baked, Season(PackTeam("ferrari", "formula_classic_g3m1")), warnings), "ferrari");
+
+            Assert.IsNull(team.BaseLiveryDriver1);
+            Assert.AreEqual(1, warnings.Count);
+        }
+
+        [TestMethod]
+        public void Fallbacks_SourcePaintedForTheCarsOldName_IsBorrowed()
+        {
+            var baked = Season(WithFallbacks(BakedTeam("williams", "formula_classic_g4m1"), new CosmeticFallback { Season = 1990 }));
+
+            var team = Team(Merge(baked, Season(), new() { { 1990, Season(PackTeam("williams", "formula_classic_g3m1")) } }), "williams");
+
+            Assert.AreEqual("../1990/car_liveries/Willis.png", team.BaseLiveryDriver1);
+        }
+
+        [TestMethod]
         public void MergeSeason_PackTeamNamingNoCar_IsTakenAtItsWord()
         {
             var baked = Season(BakedTeam("ferrari", "formula_v10_g1"));

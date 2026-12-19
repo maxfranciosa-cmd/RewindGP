@@ -280,6 +280,13 @@ public sealed class Ams2RaceConfigurator : IDisposable
     /// two dumps, see which slot moved); this just exposes the read primitive the rest of the
     /// library already has, it doesn't do the mapping for you.
     /// </summary>
+    /// <summary>DIAGNOSTIC ONLY - just the master (cached between calls), for a tool polling the selection.</summary>
+    public (ProcessMemory? Mem, long? Master) ResolveMasterForDiagnostics()
+    {
+        RequireAttached();
+        return (_mem, _vmResolver!.ResolveMaster());
+    }
+
     public (ProcessMemory? Mem, long? Vm498, long? Vm550, long? Master) ResolveForDiagnostics(bool allowFullScan = true)
     {
         RequireAttached();

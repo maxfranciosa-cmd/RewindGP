@@ -80,6 +80,10 @@
         {
           "model": "renault_r25",
           "slots": 2
+        },
+        {
+          "model": "mclaren_mp420",
+          "slots": 2
         }
       ]
     },
@@ -92,6 +96,10 @@
         },
         {
           "model": "renault_r28",
+          "slots": 2
+        },
+        {
+          "model": "mclaren_mp423",
           "slots": 2
         }
       ]
@@ -177,18 +185,18 @@
       ]
     },
     {
-      "class": "F-Classic_Gen4",
+      "class": "F-Classic_Gen5",
       "models": [
         {
-          "model": "formula_classic_g4m1",
+          "model": "formula_classic_g5m1",
           "slots": 8
         },
         {
-          "model": "formula_classic_g4m2",
+          "model": "formula_classic_g5m2",
           "slots": 8
         },
         {
-          "model": "formula_classic_g4m3",
+          "model": "formula_classic_g5m3",
           "slots": 8
         },
         {
@@ -198,15 +206,40 @@
       ]
     },
     {
+      "class": "F-Classic_Gen4",
+      "models": [
+        {
+          "model": "formula_classic_g4m1",
+          "slots": 6
+        },
+        {
+          "model": "formula_classic_g4m2",
+          "slots": 6
+        },
+        {
+          "model": "formula_classic_g4m3",
+          "slots": 2
+        },
+        {
+          "model": "formula_classic_g4m4",
+          "slots": 10
+        },
+        {
+          "model": "mclaren_mp45b",
+          "slots": 2
+        }
+      ]
+    },
+    {
       "class": "F-Classic_Gen3",
       "models": [
         {
           "model": "formula_classic_g3m1",
-          "slots": 6
+          "slots": 2
         },
         {
           "model": "formula_classic_g3m2",
-          "slots": 6
+          "slots": 2
         },
         {
           "model": "formula_classic_g3m3",
@@ -214,10 +247,10 @@
         },
         {
           "model": "formula_classic_g3m4",
-          "slots": 10
+          "slots": 18
         },
         {
-          "model": "mclaren_mp45b",
+          "model": "mclaren_mp45",
           "slots": 2
         }
       ]

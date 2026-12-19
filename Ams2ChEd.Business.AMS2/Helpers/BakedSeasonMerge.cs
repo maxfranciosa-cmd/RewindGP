@@ -50,14 +50,15 @@ namespace Ams2ChEd.Business.AMS2.Helpers
                 packTeams.TryGetValue(team.TeamId, out var packTeam);
                 cosmeticsTeams.TryGetValue(team.TeamId, out var cosmeticsTeam);
 
-                // A cosmetic pack names the car its artwork was painted for; one that names none
-                // is taken at its word.
-                if (packTeam != null && !string.IsNullOrEmpty(packTeam.Ams2Car) && !string.Equals(packTeam.Ams2Car, team.Ams2Car, StringComparison.OrdinalIgnoreCase))
+                // A cosmetic pack names the car its artwork was painted for (perhaps by a name
+                // AMS2 has since changed, see Ams2CarModelRenames); one that names none is taken
+                // at its word.
+                if (packTeam != null && !string.IsNullOrEmpty(packTeam.Ams2Car) && !Ams2CarModelRenames.ArtworkFits(packTeam.Ams2Car, team.Ams2Car))
                 {
                     warnings?.Add($"{baked.Year} {team.TeamId}: the season pack's artwork is for {packTeam.Ams2Car}, but the team races the {team.Ams2Car}; the pack's artwork for this team is ignored.");
                     packTeam = null;
                 }
-                if (cosmeticsTeam != null && !string.IsNullOrEmpty(cosmeticsTeam.Ams2Car) && !string.Equals(cosmeticsTeam.Ams2Car, team.Ams2Car, StringComparison.OrdinalIgnoreCase))
+                if (cosmeticsTeam != null && !string.IsNullOrEmpty(cosmeticsTeam.Ams2Car) && !Ams2CarModelRenames.ArtworkFits(cosmeticsTeam.Ams2Car, team.Ams2Car))
                 {
                     warnings?.Add($"{baked.Year} {team.TeamId}: the skin pack's artwork is for {cosmeticsTeam.Ams2Car}, but the team races the {team.Ams2Car}; it is ignored.");
                     cosmeticsTeam = null;
@@ -276,7 +277,7 @@ namespace Ams2ChEd.Business.AMS2.Helpers
                     continue;
 
                 // borrowed artwork must say it fits the car
-                if (string.IsNullOrEmpty(sourceTeam.Ams2Car) || !string.Equals(sourceTeam.Ams2Car, team.Ams2Car, StringComparison.OrdinalIgnoreCase))
+                if (string.IsNullOrEmpty(sourceTeam.Ams2Car) || !Ams2CarModelRenames.ArtworkFits(sourceTeam.Ams2Car, team.Ams2Car))
                 {
                     warnings?.Add($"{year} {team.TeamId}: the {fallback.Season} pack's {sourceTeamId} is painted for {(string.IsNullOrEmpty(sourceTeam.Ams2Car) ? "no named car" : sourceTeam.Ams2Car)}, but the team races the {team.Ams2Car}; that fallback is ignored.");
                     continue;

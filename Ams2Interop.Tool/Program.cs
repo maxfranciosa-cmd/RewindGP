@@ -33,15 +33,21 @@ using Ams2Interop.Signatures;
 //   find-rules
 //       Same, for the Rules & Regulations page (pit lane speed limit, full course yellow): which
 //       object holds those settings, at which slots, and which objects point to it.
+//
+//   watch-car [--cars <ams2_car_hashes.json>] [--tracks <ams2_track_hashes.json>]
+//       Prints the Custom Race selection (car id, track id, livery) every time it changes, naming
+//       ids already in the catalogs - pick cars one by one in AMS2 to collect their ids. Uses the
+//       current MasterSlot constants, so run find-slots first after a patch. Enter stops.
 
 var command = args.FirstOrDefault()?.ToLowerInvariant();
-if (command is not ("status" or "generate" or "find-tags" or "find-slots" or "find-rules"))
+if (command is not ("status" or "generate" or "find-tags" or "find-slots" or "find-rules" or "watch-car"))
 {
     Console.WriteLine("usage: Ams2Interop.Tool status [--signatures <file>] [--cache <file>]");
     Console.WriteLine("       Ams2Interop.Tool generate [<output file>]");
     Console.WriteLine("       Ams2Interop.Tool find-tags [--save <signature file>]");
     Console.WriteLine("       Ams2Interop.Tool find-slots");
     Console.WriteLine("       Ams2Interop.Tool find-rules");
+    Console.WriteLine("       Ams2Interop.Tool watch-car [--cars <file>] [--tracks <file>]");
     return 2;
 }
 
@@ -61,6 +67,30 @@ if (!await configurator.AttachAsync())
 }
 
 var offsets = configurator.Offsets!;
+
+if (command == "watch-car")
+{
+    var carNames = LoadCatalog(OptionValue("--cars") ?? Path.Combine("AMS2ChEd", "CarModels", "ams2_car_hashes.json"));
+    var trackNames = LoadCatalog(OptionValue("--tracks") ?? Path.Combine("AMS2ChEd", "Tracks", "ams2_track_hashes.json"));
+    Console.WriteLine($"Catalogs: {carNames.Count} cars, {trackNames.Count} tracks. Open Custom Race and pick cars one by one; Enter stops.");
+
+    (int Car, int Track, int Livery)? last = null;
+    while (!(Console.KeyAvailable && Console.ReadKey(intercept: true).Key == ConsoleKey.Enter))
+    {
+        var (mem, master) = configurator.ResolveMasterForDiagnostics();
+        if (mem != null && master is long m
+            && mem.TryReadSlot(m, Ams2Constants.MasterSlot.Car, out var car)
+            && mem.TryReadSlot(m, Ams2Constants.MasterSlot.Track, out var track)
+            && mem.TryReadSlot(m, Ams2Constants.MasterSlot.Livery, out var livery)
+            && last != (car, track, livery))
+        {
+            last = (car, track, livery);
+            Console.WriteLine($"car {car,12} {Name(carNames, car),-28} track {track,12} {Name(trackNames, track),-28} livery {livery}");
+        }
+        await Task.Delay(500);
+    }
+    return 0;
+}
 
 if (command == "status")
 {
@@ -228,6 +258,15 @@ static string KnownBuildJson(string buildId, IReadOnlyDictionary<string, long> v
     JsonSerializer.Serialize(
         new Dictionary<string, Dictionary<string, long>> { [buildId] = Ams2OffsetNames.All.ToDictionary(n => n, n => values[n]) },
         new JsonSerializerOptions { WriteIndented = true });
+
+static Dictionary<int, string> LoadCatalog(string path)
+{
+    if (!File.Exists(path)) return new();
+    var byName = JsonSerializer.Deserialize<Dictionary<string, int>>(File.ReadAllText(path)) ?? new();
+    return byName.GroupBy(kv => kv.Value).ToDictionary(g => g.Key, g => string.Join("/", g.Select(kv => kv.Key)));
+}
+
+static string Name(Dictionary<int, string> catalog, int id) => catalog.TryGetValue(id, out var name) ? name : "(not in catalog)";
 
 string? OptionValue(string name)
 {
